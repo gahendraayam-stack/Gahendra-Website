@@ -2,12 +2,107 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GAHENDRA PRINT PORTAL</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101010;
+      color: white;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    .box {
+      width: 85%;
+      max-width: 380px;
+      padding: 25px;
+      background: #202020;
+      border: 1px solid #c9a34a;
+      border-radius: 14px;
+      text-align: center;
+    }
+    h2 { color: #e5bd58; }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #777; }
+    button {
+      background: #c9a34a;
+      border: 0;
+      font-weight: bold;
+    }
+    #message { overflow-wrap: anywhere; }
+  </style>
 </head>
 <body>
-  <h1>GAHENDRA PRINT PORTAL</h1>
-  <p>Welcome to Gahendra Print Portal</p>
-  <p>Test Website Successfully Created</p>
+  <div class="box">
+    <h2>GAHENDRA PRINT PORTAL</h2>
+    <p>Welcome to our Portal</p>
+
+    <input id="email" type="email" placeholder="Registered Email">
+    <input id="password" type="password" placeholder="Password">
+
+    <button onclick="login()">LOGIN</button>
+    <p id="message">Please Login</p>
+    <button id="logout" onclick="logout()" hidden>LOGOUT</button>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://dytxtwnniqcemjgqrrhz.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_ZehIHXwfPjdqXIt1J-6KXg_9AuyaV9f";
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      message.textContent = "Logging in...";
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email, password
+      });
+
+      if (error) {
+        message.textContent = "Login failed: " + error.message;
+        return;
+      }
+
+      const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("full_name, role, login_id")
+        .eq("id", data.user.id)
+        .single();
+
+      if (profileError) {
+        message.textContent = "Profile not found. Contact Admin.";
+        return;
+      }
+
+      message.textContent =
+        "Welcome " + (profile.full_name || profile.login_id) +
+        " | Role: " + profile.role;
+
+      document.getElementById("logout").hidden = false;
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      document.getElementById("message").textContent = "Logged out";
+      document.getElementById("logout").hidden = true;
+    }
+  </script>
 </body>
 </html>
