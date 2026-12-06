@@ -91,7 +91,7 @@ button{
 </div>
 <h3>Service Management</h3>
 
-<div class="user">
+<div class="user" id="serviceList">
   <strong>14 Services</strong>
   <p>All services are currently in Test Mode.</p>
   <p>Service activation controls will be added after database checks.</p>
@@ -184,6 +184,7 @@ async function login(){
     " | Role: " + profile.role;
 
   await loadUsers();
+  await loadServices();
 }
 async function loadServices(){
   const box = document.getElementById("serviceList");
