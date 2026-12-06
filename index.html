@@ -185,7 +185,39 @@ async function login(){
 
   await loadUsers();
 }
+async function loadServices(){
+  const box = document.getElementById("serviceList");
 
+  if(!box) return;
+
+  box.textContent = "Loading services...";
+
+  const {data,error} = await db
+    .from("services")
+    .select("id,service_name,is_active,test_mode")
+    .order("id");
+
+  if(error){
+    box.textContent = "Services error: " + error.message;
+    return;
+  }
+
+  box.replaceChildren();
+
+  data.forEach(service=>{
+    const item = document.createElement("div");
+    item.className = "user";
+
+    const name = document.createElement("strong");
+    name.textContent = service.service_name;
+
+    const status = document.createElement("p");
+    status.textContent = "TEST MODE | INACTIVE";
+
+    item.append(name,status);
+    box.appendChild(item);
+  });
+}
 async function loadUsers(){
   const list = document.getElementById("userList");
   list.textContent = "Loading users...";
