@@ -1,67 +1,98 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GAHENDRA PRINT PORTAL</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      padding: 20px;
       background: #101010;
       color: white;
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
+      font-family: Arial, sans-serif;
     }
+
     .box {
-      width: 85%;
-      max-width: 380px;
-      padding: 25px;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 22px;
       background: #202020;
-      border: 1px solid #c9a34a;
-      border-radius: 14px;
-      text-align: center;
+      border-radius: 12px;
     }
-    h2 { color: #e5bd58; }
-    input, button {
-      box-sizing: border-box;
+
+    h2, h3 {
+      color: #c9a34a;
+    }
+
+    input {
       width: 100%;
+      box-sizing: border-box;
       padding: 13px;
       margin: 9px 0;
-      border-radius: 7px;
-      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #777;
     }
-    input { border: 1px solid #777; }
+
     button {
+      padding: 12px 20px;
+      margin: 8px 0;
       background: #c9a34a;
       border: 0;
+      border-radius: 6px;
       font-weight: bold;
+      cursor: pointer;
     }
-    #message { overflow-wrap: anywhere; }
+
+    .user {
+      padding: 12px;
+      margin: 8px 0;
+      background: #303030;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    #message {
+      overflow-wrap: anywhere;
+    }
   </style>
 </head>
+
 <body>
-  <div class="box">
+
+  <div class="box" id="loginBox">
     <h2>GAHENDRA PRINT PORTAL</h2>
     <p>Welcome to Your Portal</p>
 
-    <input id="email" type="email" placeholder="Registered Email">
-    <input id="password" type="password" placeholder="Password">
+    <input id="email" type="email"
+      placeholder="Registered Email">
+
+    <input id="password" type="password"
+      placeholder="Password">
 
     <button onclick="login()">LOGIN</button>
     <p id="message">Please Login</p>
-    <button id="logout" onclick="logout()" hidden>LOGOUT</button>
   </div>
-<div id="dashboard" class="box" hidden>
-  <h2>SUPER ADMIN DASHBOARD</h2>
-  <h3>Total Users: <span id="totalUsers">0</span></h3>
 
-  <h3>Users List</h3>
-  <div id="userList">Loading...</div>
-</div>
+  <div class="box" id="dashboard" hidden>
+    <h2>SUPER ADMIN DASHBOARD</h2>
+
+    <p id="welcome"></p>
+
+    <h3>Total Users: <span id="totalUsers">0</span></h3>
+
+    <h3>Users List</h3>
+    <div id="userList">Loading...</div>
+
+    <button onclick="logout()">LOGOUT</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
+    // Apne Gahendra-Print-Test project ki details rakhein
     const SUPABASE_URL = "https://ztqduaesbrlkluviolqm.supabase.co";
     const SUPABASE_KEY = "sb_publishable_14KOWi7gUk8urpH9PYMIQQ_AxdMjlFe";
 
@@ -78,7 +109,8 @@
       message.textContent = "Logging in...";
 
       const { data, error } = await db.auth.signInWithPassword({
-        email, password
+        email,
+        password
       });
 
       if (error) {
@@ -88,24 +120,28 @@
 
       const { data: profile, error: profileError } = await db
         .from("profiles")
-        .select("full_name, role, login_id")
+        .select("login_id, full_name, role")
         .eq("id", data.user.id)
-        .single();
+        .maybeSingle();
 
-      if (profileError) {
+      if (profileError || !profile) {
         message.textContent = "Profile not found. Contact Admin.";
+        await db.auth.signOut();
         return;
       }
 
-      message.textContent =
-        "Welcome " + (profile.full_name || profile.login_id) +
+      document.getElementById("loginBox").hidden = true;
+      document.getElementById("dashboard").hidden = false;
+
+      document.getElementById("welcome").textContent =
+        "Welcome " + profile.full_name +
         " | Role: " + profile.role;
 
-      document.getElementById("logout").hidden = false;
-    }
       if (profile.role === "super_admin") {
-        document.getElementById("dashboard").hidden = false;
-        loadUsers();
+        await loadUsers();
+      } else {
+        document.getElementById("userList").textContent =
+          "Admin Dashboard access required.";
       }
     }
 
@@ -123,17 +159,38 @@
         return;
       }
 
-      document.getElementById("totalUsers").textContent = data.length;
+      document.getElementById("totalUsers").textContent =
+        data.length;
 
-      list.innerHTML = data.map(user =>
-        `<p>${user.full_name} | ${user.login_id} | ${user.role}</p>`
-      ).join("");
+      list.replaceChildren();
+
+      data.forEach(user => {
+        const item = document.createElement("div");
+        item.className = "user";
+        item.textContent =
+          user.full_name + " | " +
+          user.login_id + " | " +
+          user.role;
+
+        list.appendChild(item);
+      });
     }
+
     async function logout() {
-      await db.auth.signOut();
-      document.getElementById("message").textContent = "Logged out";
-      document.getElementById("logout").hidden = true;
+      const { error } = await db.auth.signOut();
+
+      if (error) {
+        alert("Logout failed: " + error.message);
+        return;
+      }
+
+      document.getElementById("dashboard").hidden = true;
+      document.getElementById("loginBox").hidden = false;
+      document.getElementById("password").value = "";
+      document.getElementById("message").textContent =
+        "You have logged out.";
     }
   </script>
+
 </body>
 </html>
