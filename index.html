@@ -59,14 +59,28 @@ button{
 <div class="box" id="registerBox" hidden>
 <h2>NEW USER REGISTRATION</h2>
 <p>TEST MODE ONLY</p>
+
 <input id="regName" type="text" placeholder="Full Name">
+<input id="regMobile" type="tel" placeholder="Mobile Number">
 <input id="regEmail" type="email" placeholder="Email">
+<input id="regPassword" type="password" placeholder="Password">
+<input id="regConfirmPassword" type="password" placeholder="Confirm Password">
+
+<input id="regState" type="text" placeholder="State">
+<input id="regDistrict" type="text" placeholder="District">
+<input id="regShop" type="text" placeholder="Shop Name (Optional)">
+
 <select id="regRole">
 <option value="retailer">Retailer</option>
 <option value="distributor">Distributor</option>
 <option value="super_distributor">Super Distributor</option>
 </select>
-<p>Registration Demo Only</p>
+
+<input id="regReferral" type="text" placeholder="Referral ID (Optional)">
+
+<p id="regMessage">Email verification required.</p>
+
+<button onclick="registerUser()">REGISTER</button>
 </div>
 <div class="box" id="dashboard" hidden>
 <h2>SUPER ADMIN DASHBOARD</h2>
